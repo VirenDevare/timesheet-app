@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manual Timesheet Entry</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="background:#f6f7fa;">
+    <div class="container">
+        <h1 class="page-title">Manual Timesheet Entry</h1>
+
+        <!-- Flash messages (shows errors/info to the user) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="info-note">
+            <strong>Note:</strong> 1 hour unpaid break is automatically deducted if you work more than 8 hours.<br>
+            <em>If you see an error, you may be trying to enter a time slot that overlaps with an existing entry.</em>
+        </div>
+
+        <form method="POST" class="modern-timesheet-form">
+            {% for day in days %}
+            <div class="day-card">
+                <div class="day-header">{{ day }}</div>
+                <div class="inputs-row">
+                    <div class="input-group">
+                        <label>Date <span class="required">*</span></label>
+                        <!-- removed required -->
+                        <input type="date" name="{{ day.lower() }}_date">
+                    </div>
+                    <div class="input-group">
+                        <label>Clock In <span class="required">*</span></label>
+                        <!-- removed required -->
+                        <input type="time" name="{{ day.lower() }}_in">
+                    </div>
+                    <div class="input-group">
+                        <label>Clock Out <span class="required">*</span></label>
+                        <!-- removed required -->
+                        <input type="time" name="{{ day.lower() }}_out">
+                    </div>
+                    <div class="input-group">
+                        <label>Break Hours</label>
+                        <input type="number" min="0" max="4" value="1" name="{{ day.lower() }}_break">
+                    </div>
+                </div>
+                <div class="input-group" style="margin-top:12px;">
+                    <label>Project Allocations</label>
+                    <select name="{{ day.lower() }}_project">
+                        <option value="Alpha">Alpha</option>
+                        <option value="Beta">Beta</option>
+                        <option value="Gamma">Gamma</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            {% endfor %}
+            <div class="button-row">
+                <button type="submit" class="modern-btn">Submit Timesheet</button>
+            </div>
+        </form>
+        <a href="{{ url_for('employee.my_timesheet') }}" class="back-link">Back to My Timesheet</a>
+    </div>
+</body>
+</html>

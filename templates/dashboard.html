@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - Timesheet App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f5f6fa; }
+    .dashboard-card {
+      border-radius: 18px;
+      box-shadow: 0 6px 30px rgba(0,0,0,0.06);
+      background: #fff;
+    }
+    .dashboard-header { font-size: 1.6rem; font-weight: 500; color: #004085; }
+    .dashboard-btn { min-width: 180px; }
+  </style>
+</head>
+<body>
+  <div class="container py-5 d-flex flex-column align-items-center justify-content-center" style="min-height: 100vh;">
+    <div class="dashboard-card p-5 mb-4 w-100" style="max-width: 480px;">
+      <div class="text-center mb-4">
+        <span class="dashboard-header">Welcome, {{ current_user.username }}!</span>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }} mb-3" role="alert">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="d-grid gap-3">
+        <form action="{{ url_for('employee.clock_in') }}" method="post" style="margin-bottom: 0;">
+          <button type="submit" class="btn btn-outline-primary dashboard-btn">Clock In</button>
+        </form>
+        <form action="{{ url_for('employee.clock_out') }}" method="post" style="margin-bottom: 0;">
+          <button type="submit" class="btn btn-outline-secondary dashboard-btn">Clock Out</button>
+        </form>
+        <a href="{{ url_for('employee.my_timesheet') }}" class="btn btn-outline-success dashboard-btn">View My Timesheet</a>
+        <a href="{{ url_for('employee.manual_timesheet') }}" class="btn btn-outline-warning dashboard-btn">Manual Timesheet Entry</a>
+        {% if current_user.role == 'employer' %}
+          <a href="{{ url_for('employer.employer_dashboard') }}" class="btn btn-outline-dark dashboard-btn">Employer Dashboard</a>
+        {% endif %}
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-danger dashboard-btn">Logout</a>
+      </div>
+    </div>
+    <footer class="text-center text-muted small">
+      &copy; {{ 2025 }} Timesheet App
+    </footer>
+  </div>
+</body>
+</html>
